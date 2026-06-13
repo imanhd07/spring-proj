@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Ventes — Boutique Élégance</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+</head>
+<body>
+<div th:replace="~{fragments/sidebar :: sidebar}"></div>
+
+<div class="main-content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="fw-bold" style="color:#1a1a2e;">
+            <i class="bi bi-receipt me-2" style="color:#e94560;"></i>Historique Ventes
+        </h4>
+        <a th:href="@{/ventes/new}" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-1"></i>Nouvelle Vente
+        </a>
+    </div>
+    <div th:if="${param.success}" class="alert alert-success d-flex align-items-center justify-content-between">
+        <span><i class="bi bi-check-circle me-2"></i>Vente enregistrée avec succès !</span>
+        <a th:href="@{/ventes/facture/{id}(id=${param.success[0]})}"
+           class="btn btn-sm btn-outline-success"
+           target="_blank">
+            <i class="bi bi-file-earmark-pdf me-1"></i>Télécharger la facture
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Client</th>
+                    <th>Article</th>
+                    <th>Quantité</th>
+                    <th>Montant Total</th>
+                    <th>Date</th>
+                    <th> Facture</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="v : ${ventes}">
+                    <td th:text="${v.id}"></td>
+                    <td th:text="${v.client != null ? v.client.nom : '---'}"></td>
+                    <td class="fw-semibold" th:text="${v.article.nom}"></td>
+                    <td th:text="${v.quantite}"></td>
+                    <td>
+        <span class="badge-mru"
+              th:text="${#numbers.formatDecimal(v.montantTotal, 0, 'COMMA', 0, 'POINT')} + ' MRU'">
+        </span>
+                    </td>
+                    <td th:text="${#temporals.format(v.dateVente, 'dd/MM/yyyy')}"></td>
+                    <td>
+                        <a th:href="@{/ventes/facture/{id}(id=${v.id})}"
+                           class="btn btn-sm btn-outline-secondary"
+                           target="_blank"
+                           title="Télécharger la facture">
+                            <i class="bi bi-file-earmark-pdf"></i>
+                        </a>
+                    </td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(ventes)}">
+                    <td colspan="6" class="text-center text-muted py-4">
+                        Aucune vente enregistrée
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

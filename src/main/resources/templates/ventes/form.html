@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Nouvelle Vente — Boutique Élégance</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+</head>
+<body>
+<div th:replace="~{fragments/sidebar :: sidebar}"></div>
+<div class="main-content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="fw-bold" style="color:#1a1a2e;">
+            <i class="bi bi-plus-circle me-2" style="color:#e94560;"></i>Nouvelle Vente
+        </h4>
+        <a th:href="@{/ventes}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Retour
+        </a>
+    </div>
+
+    <div th:if="${erreur}" class="alert alert-danger">
+        <i class="bi bi-x-circle me-2"></i><span th:text="${erreur}"></span>
+    </div>
+
+    <div class="card" style="max-width:600px;">
+        <div class="card-body p-4">
+            <form th:action="@{/ventes/save}" th:object="${venteDTO}" method="post">
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Client *</label>
+                    <select th:field="*{clientId}" class="form-select">
+                        <option value="">-- Choisir un client --</option>
+                        <option th:each="c : ${clients}"
+                                th:value="${c.id}"
+                                th:text="${c.nom} + ' — ' + ${c.telephone}"></option>
+                    </select>
+                    <div class="form-text fw-semibold" style="color:#e94560; font-size:0.85rem;">
+                        Aucun client ? <a th:href="@{/clients/new}" style="color:#e94560;">+ Ajouter</a>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Article *</label>
+                    <select th:field="*{articleId}" id="articleSelect" class="form-select"
+                            onchange="updatePrix()">
+                        <option value="">-- Choisir un article --</option>
+                        <option th:each="a : ${articles}"
+                                th:value="${a.id}"
+                                th:text="${a.nom} + ' — ' + ${a.taille} + ' — ' + ${a.prix} + ' MRU'"
+                                th:attr="data-prix=${a.prix},data-stock=${a.stock != null ? a.stock.quantite : 0}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Quantité *</label>
+                    <input type="number" th:field="*{quantite}" id="quantiteInput"
+                           class="form-control" min="1"
+                           oninput="updateTotal()">
+                    <div class="form-text" id="stockInfo"></div>
+                </div>
+
+                <div class="mb-4" id="totalDisplay" style="display:none;">
+                    <div class="text-muted" style="font-size:0.85rem;">Montant total estimé</div>
+                    <div style="font-size:1.8rem;font-weight:700;color:#e94560;" id="totalMontant">0 MRU</div>
+                </div>
+
+                <button type="submit" class="btn btn-primary px-4">
+                    <i class="bi bi-check-circle me-1"></i>Enregistrer la vente
+                </button>
+                <a th:href="@{/ventes}" class="btn btn-outline-secondary ms-2">Annuler</a>
+            </form>
+        </div>
+    </div>
+</div>
+<script>
+    function updatePrix() {
+        const sel = document.getElementById('articleSelect');
+        const opt = sel.options[sel.selectedIndex];
+        const prix = opt.getAttribute('data-prix');
+        const stock = opt.getAttribute('data-stock');
+        if (prix) {
+            document.getElementById('stockInfo').textContent = 'Stock disponible : ' + stock + ' unités';
+            document.getElementById('totalDisplay').style.display = 'block';
+            updateTotal();
+        } else {
+            document.getElementById('totalDisplay').style.display = 'none';
+            document.getElementById('stockInfo').textContent = '';
+        }
+    }
+    function updateTotal() {
+        const sel = document.getElementById('articleSelect');
+        const opt = sel.options[sel.selectedIndex];
+        const prix = parseFloat(opt.getAttribute('data-prix')) || 0;
+        const qte = parseInt(document.getElementById('quantiteInput').value) || 0;
+        document.getElementById('totalMontant').textContent =
+            (prix * qte).toLocaleString('fr-FR') + ' MRU';
+    }
+</script>
+</body>
+</html>

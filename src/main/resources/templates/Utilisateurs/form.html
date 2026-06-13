@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Nouvel Utilisateur — Boutique Élégance</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+</head>
+<body>
+<div th:replace="~{fragments/sidebar :: sidebar}"></div>
+<div class="main-content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="fw-bold" style="color:#1a1a2e;">
+            <i class="bi bi-person-plus me-2" style="color:#e94560;"></i>
+            Ajouter un Vendeur
+        </h4>
+        <a th:href="@{/utilisateurs}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Retour
+        </a>
+    </div>
+    <div class="card" style="max-width:480px;">
+        <div class="card-body p-4">
+            <form th:action="@{/utilisateurs/save}"
+                  th:object="${utilisateurDTO}" method="post">
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Nom d'utilisateur *</label>
+                    <input type="text" th:field="*{username}" class="form-control"
+                           placeholder="ex: vendeur1"
+                           th:classappend="${#fields.hasErrors('username')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:errors="*{username}"
+                         th:if="${#fields.hasErrors('username')}"></div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">Mot de passe *</label>
+                    <input type="password" th:field="*{password}" class="form-control"
+                           placeholder="Minimum 6 caractères"
+                           th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:errors="*{password}"
+                         th:if="${#fields.hasErrors('password')}"></div>
+                </div>
+
+                <!-- Rôle caché — toujours VENDEUR -->
+                <input type="hidden" name="role" value="VENDEUR">
+                <div class="alert alert-info py-2 mb-3" style="font-size:0.85rem;">
+                    <i class="bi bi-info-circle me-1"></i>
+                    Ce compte aura le rôle <strong>Vendeur</strong>.
+                </div>
+
+                <button type="submit" class="btn btn-primary px-4">
+                    <i class="bi bi-check-circle me-1"></i>Créer le vendeur
+                </button>
+                <a th:href="@{/utilisateurs}" class="btn btn-outline-secondary ms-2">Annuler</a>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

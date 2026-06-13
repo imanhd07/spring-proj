@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/springsecurity6">
+<head>
+    <meta charset="UTF-8">
+    <title>Tableau de bord — Boutique Élégance</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+</head>
+<body>
+<div th:replace="~{fragments/sidebar :: sidebar}"></div>
+<div class="main-content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="fw-bold" style="color:#1a1a2e;">
+            <i class="bi bi-speedometer2 me-2" style="color:#e94560;"></i>Tableau de bord
+        </h4>
+        <span style="font-size:1rem; font-weight:600; color:#1a1a2e; letter-spacing:1px;"
+              th:text="${#temporals.format(#temporals.createNow(), 'dd / MM / yyyy')}">
+</span>
+    </div>
+
+    <!-- Statistiques -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="stat-card" style="background: linear-gradient(135deg, #e94560, #c73652);">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div style="font-size:0.85rem; opacity:0.85;">Ventes du jour</div>
+                        <div style="font-size:2rem; font-weight:700;" th:text="${nombreVentes}">0</div>
+                    </div>
+                    <i class="bi bi-cart-check" style="font-size:2.5rem; opacity:0.4;"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card" style="background: linear-gradient(135deg, #f4a261, #e76f51);">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div style="font-size:0.85rem; opacity:0.85;">Chiffre d'affaires (MRU)</div>
+                        <div style="font-size:2rem; font-weight:700;"
+                             th:text="${#numbers.formatDecimal(totalAujourdhui, 0, 'COMMA', 0, 'POINT')} + ' MRU'">0 MRU</div>
+                    </div>
+                    <i class="bi bi-cash-stack" style="font-size:2.5rem; opacity:0.4;"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card" style="background: linear-gradient(135deg, #e94560, #9b2335);">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div style="font-size:0.85rem; opacity:0.85;">Alertes Stock</div>
+                        <div style="font-size:2rem; font-weight:700;" th:text="${#lists.size(stocksBas)}">0</div>
+                    </div>
+                    <i class="bi bi-exclamation-triangle" style="font-size:2.5rem; opacity:0.4;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Ventes du jour -->
+        <div class="col-md-7">
+            <div class="card">
+                <div class="card-header bg-white fw-bold" style="color:#1a1a2e;">
+                    <i class="bi bi-receipt me-2" style="color:#e94560;"></i>Ventes d'aujourd'hui
+                </div>
+                <div class="card-body p-0">
+                    <table class="table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Article</th>
+                                <th>Qté</th>
+                                <th>Montant (MRU)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="v : ${ventesAujourdhui}">
+                                <td th:text="${v.article.nom}"></td>
+                                <td th:text="${v.quantite}"></td>
+                                <td>
+                                    <span class="badge-mru" th:text="${#numbers.formatDecimal(v.montantTotal, 0, 'COMMA', 0, 'POINT')} + ' MRU'"></span>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(ventesAujourdhui)}">
+                                <td colspan="3" class="text-center text-muted py-3">Aucune vente aujourd'hui</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alertes stock -->
+        <div class="col-md-5">
+            <div class="card">
+                <div class="card-header bg-white fw-bold" style="color:#1a1a2e;">
+                    <i class="bi bi-exclamation-triangle me-2" style="color:#e94560;"></i>Stock Bas
+                </div>
+                <div class="card-body p-0">
+                    <table class="table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Article</th>
+                                <th>Quantité</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="s : ${stocksBas}">
+                                <td th:text="${s.article.nom}"></td>
+                                <td>
+                                    <span class="badge bg-danger" th:text="${s.quantite}"></span>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(stocksBas)}">
+                                <td colspan="2" class="text-center text-muted py-3">Stock OK ✅</td>
+                            </tr>
+                        </tbody>
+                    </table>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

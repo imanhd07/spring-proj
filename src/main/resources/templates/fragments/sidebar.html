@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/springsecurity6">
+<body>
+<div th:fragment="sidebar" class="sidebar">
+    <div class="brand" style="text-align:center; line-height:1.4;">
+        🛍️<br>Boutique<br> Élégance
+    </div>
+
+    <div class="section-title">PRINCIPAL</div>
+    <a th:href="@{/dashboard}"><i class="bi bi-speedometer2 me-2"></i>Tableau de bord</a>
+
+    <div sec:authorize="hasRole('GERANT')">
+        <div class="section-title">GESTION</div>
+        <a th:href="@{/articles}"><i class="bi bi-tags me-2"></i>Articles</a>
+        <a th:href="@{/categories}"><i class="bi bi-grid me-2"></i>Catégories</a>
+        <a th:href="@{/stock}"><i class="bi bi-box-seam me-2"></i>Stock</a>
+        <a th:href="@{/stock/alertes}"><i class="bi bi-exclamation-triangle me-2"></i>Alertes Stock</a>
+        <div class="section-title">ADMINISTRATION</div>
+        <a th:href="@{/utilisateurs}"><i class="bi bi-people-fill me-2"></i>Vendeurs</a>
+    </div>
+
+    <div class="section-title">CLIENTS &amp; VENTES</div>
+    <a th:href="@{/clients}"><i class="bi bi-people me-2"></i>Clients</a>
+    <a th:href="@{/ventes}"><i class="bi bi-receipt me-2"></i>Historique Ventes</a>
+    <a th:href="@{/ventes/new}"><i class="bi bi-plus-circle me-2"></i>Nouvelle Vente</a>
+    <a th:href="@{/profil/password}">
+        <i class="bi bi-shield-lock me-2"></i>Changer mot de passe
+    </a>
+    <hr style="border-color:#333; margin:15px;">
+    <form th:action="@{/logout}" method="post" style="padding:0 10px;">
+        <button type="submit" class="btn btn-sm btn-outline-danger w-100">
+            <i class="bi bi-box-arrow-left me-1"></i>Déconnexion
+        </button>
+    </form>
+</div>
+</body>
+</html>
